@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AskMyNotes</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f4f5f7;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:700px;
+    background:white;
+    padding:35px;
+    border-radius:18px;
+    box-shadow:0 0 20px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    font-size:48px;
+    color:#333;
+}
+
+.subtitle{
+    text-align:center;
+    color:gray;
+    margin-top:8px;
+    margin-bottom:35px;
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:20px;
+    margin-bottom:8px;
+}
+
+input[type=file]{
+    margin-bottom:10px;
+}
+
+.small-text{
+    color:gray;
+    font-size:14px;
+    margin-bottom:25px;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    padding:12px;
+    font-size:16px;
+    resize:none;
+}
+
+button{
+    margin-top:18px;
+    float:right;
+    background:#6c63ff;
+    color:white;
+    border:none;
+    padding:12px 30px;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#5548e5;
+}
+
+.clear{
+    clear:both;
+}
+
+.answer{
+    margin-top:30px;
+}
+
+.answer-box{
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    background:#f8f8f8;
+    padding:18px;
+    min-height:120px;
+    color:gray;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AskMyNotes</h1>
+
+<p class="subtitle">
+Chat with your PDF notes using AI-powered retrieval.
+</p>
+
+<label>Upload your notes (PDF)</label>
+
+<input type="file">
+
+<p class="small-text">
+No file uploaded yet.
+</p>
+
+<label>Your Question</label>
+
+<textarea placeholder="What do my notes say about..."></textarea>
+
+<button>Submit</button>
+
+<div class="clear"></div>
+
+<div class="answer">
+
+<label>Answer</label>
+
+<div class="answer-box">
+
+Your answer will appear here...
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
