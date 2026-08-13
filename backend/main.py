@@ -48,8 +48,8 @@ def health_check():
     }
 
 
-@app.post("/ask", response_model=QuestionResponse)
-def ask_question(request: QuestionRequest):
+@app.post("/predict", response_model=QuestionResponse)
+def predict(request: QuestionRequest):
     cleaned_question = request.question.strip()
 
     if not cleaned_question:
