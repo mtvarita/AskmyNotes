@@ -1,6 +1,7 @@
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from fastapi import UploadFile, File
 import pypdf
 import io
 
@@ -14,36 +15,55 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Stores the most recently uploaded notes text in memory
+notes_text = ""
+
+class QuestionRequest(BaseModel):
+    question: str
+
 class QuestionResponse(BaseModel):
     question: str
     answer: str
 
-@app.post("/predict", response_model=QuestionResponse)
-async def predict(file: UploadFile = File(...), question: str = Form(...)):
-    # Extract text from the uploaded PDF
+@app.get("/")
+def home():
+    return {"message": "AskMyNotes backend is running"}
+
+@app.post("/upload")
+async def upload_pdf(file: UploadFile = File(...)):
+    global notes_text
+
     pdf_bytes = await file.read()
     reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
-    full_text = ""
+
+    text = ""
     for page in reader.pages:
-        full_text += page.extract_text() or ""
+        text += page.extract_text() or ""
 
-    # Split into lines/sentences and search for keyword matches
-    lines = [line.strip() for line in full_text.split("\n") if line.strip()]
+    notes_text = text
 
+    return {"message": f"Uploaded and processed {file.filename}"}
+
+@app.post("/predict", response_model=QuestionResponse)
+def predict(request: QuestionRequest):
+    question = request.question.strip()
+
+    if not notes_text:
+        return QuestionResponse(question=question, answer="Please upload a PDF first.")
+
+    lines = [line.strip() for line in notes_text.split("\n") if line.strip()]
     question_words = set(question.lower().split())
-    best_matches = []
 
+    best_matches = []
     for line in lines:
-        line_words = set(line.lower().split())
-        overlap = len(question_words & line_words)
+        overlap = len(question_words & set(line.lower().split()))
         if overlap > 0:
             best_matches.append((overlap, line))
 
     best_matches.sort(key=lambda x: x[0], reverse=True)
 
     if best_matches:
-        top_lines = [line for _, line in best_matches[:3]]
-        answer = "\n\n".join(top_lines)
+        answer = "\n\n".join(line for _, line in best_matches[:3])
     else:
         answer = "Couldn't find anything relevant to your question in the notes."
 

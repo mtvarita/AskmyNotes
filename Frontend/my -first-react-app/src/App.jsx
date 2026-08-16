@@ -3,28 +3,41 @@ import { useState } from "react";
 function App() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
-  const [file, setFile] = useState(null);
   const [status, setStatus] = useState("");
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const selectedFile = event.target.files[0];
 
     if (!selectedFile) {
-      setFile(null);
       setStatus("No file selected.");
       return;
     }
 
-    setFile(selectedFile);
-    setStatus(`Selected file: ${selectedFile.name}`);
+    setStatus(`Uploading ${selectedFile.name}...`);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      const response = await fetch("http://localhost:8000/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setStatus(data.message || "Upload complete!");
+
+    } catch (error) {
+      console.error(error);
+      setStatus("Failed to upload file.");
+    }
   };
 
   const askQuestion = async () => {
-
-    if (!file) {
-      setStatus("Please upload a PDF first.");
-      return;
-    }
 
     if (!question.trim()) {
       setStatus("Please enter a question.");
@@ -35,15 +48,16 @@ function App() {
     setAnswer("");
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("question", question);
-
       const response = await fetch(
         "http://localhost:8000/predict",
         {
           method: "POST",
-          body: formData,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            question: question,
+          }),
         }
       );
 
